@@ -1,0 +1,25 @@
+schema: spec-driven
+
+context: |
+  DropLater is a free, local desktop utility for collecting, dragging and sharing items.
+  Read openspec/README.md and the active change's tasks.md before changing the project.
+  The roadmap is in openspec/roadmap.md. Stay on Milestones 0–1 until native
+  evidence validates the foundation on both platforms. Prioritize macOS.
+  apps/macos uses Swift 6, SwiftUI and AppKit on macOS 14+ arm64 only.
+  apps/windows targets Windows 11 x64 with stable Rust, egui/eframe and windows-rs.
+  Both test suites consume specs/fixtures/cases.tsv. Preserve all original files.
+  Keep data local. Use synthetic files and unsent drafts for native checks.
+  Write project documentation, code, tests and default UI copy in English.
+
+rules:
+  proposal:
+    - Identify the roadmap milestone, affected platforms and existing or new capabilities.
+  specs:
+    - Give every requirement a concrete WHEN and THEN scenario.
+    - Cover cancellation, unavailable items and preservation of originals where applicable.
+  design:
+    - Separate shelf state from native callbacks and document ownership and lifetimes.
+    - Distinguish shared behavior from platform-specific integration.
+  tasks:
+    - Include a command or observable result for each numbered task.
+    - Record evidence alongside the tasks and keep unobserved native behavior pending.

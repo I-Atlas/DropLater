@@ -1,0 +1,7 @@
+case	input	selection	action	add	reselect	payload	final
+same-name	north/sample.txt,south/sample.txt	-	cancel-drag	-	-	north/sample.txt,south/sample.txt	north/sample.txt,south/sample.txt
+duplicate	notes.txt,notes.txt	-	cancel-share	-	-	notes.txt	notes.txt
+missing	notes.txt,missing.txt	-	block-share	-	-	-	notes.txt,missing.txt
+cancelled-drag	notes.txt,south/sample.txt	notes.txt	cancel-drag	-	-	notes.txt	notes.txt,south/sample.txt
+failed-share	notes.txt,south/sample.txt	-	fail-share	-	-	notes.txt,south/sample.txt	notes.txt,south/sample.txt
+selection-change	north/sample.txt,notes.txt,south/sample.txt	south/sample.txt,north/sample.txt	cancel-share	late.txt	notes.txt	north/sample.txt,south/sample.txt	north/sample.txt,notes.txt,south/sample.txt,late.txt
