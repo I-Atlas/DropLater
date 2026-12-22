@@ -21,19 +21,29 @@ Resume the first unchecked task for the available platform. Follow the [native t
 - [ ] 2.7 Inspect a direct two-file drop into a blank draft, then Share one selected file and all files in separate drafts. Check names and counts, repeat with same-named files and discard the test drafts without sending.
 - [ ] 2.8 Check drops onto tabs and between shelves, self-drop rejection, Reduce Motion and saved preferences after relaunch. Record outcomes separately from the transfer checks.
 
-## 3. Milestone 1 — Windows
+## 3. Windows desktop app
+
+For Milestone 1, build a native Windows 11 x64 version of DropLater in `apps/windows/`. Use the existing Rust model and shared fixtures. Keep the CLI probe available for development.
 
 - [ ] 3.1 Add and lock eframe, drag and windows-rs on a connected Rust host. Verify the locked build and tests on Windows 11 x64.
-- [ ] 3.2 Implement tray reveal, a topmost shelf and a configurable shortcut. Verify pointer placement and source focus across displays and virtual desktops.
+- [ ] 3.2 Build the desktop executable with a tray menu, a borderless topmost shelf and a configurable shortcut. Verify reveal, hide, reopen and Quit across displays and virtual desktops without stealing focus during a drag.
 - [ ] 3.3 Test real Explorer file input from two directories. If OLE replacement is necessary, verify one registration per HWND and clean teardown on window close.
 - [ ] 3.4 Implement shake during an external drag. Verify same-drag acceptance, single reveal, false triggers and shortcut fallback.
 - [ ] 3.5 Test a copy-only two-file drag to Explorer and an unsent Outlook draft. Compare copies with `fc.exe /b`, check attachments and verify Escape prevents any copy.
 - [ ] 3.6 Show Windows Share from the shelf HWND. Inspect selection and whole-shelf payloads, repeat invocation and cancel without sending. Record any unavailable target.
+- [ ] 3.7 Launch the x64 release EXE directly from Explorer without a terminal. Collect files from two folders, inspect names and counts, select a subset, drag or share it, and cancel. Confirm the shelf retains both files and the originals are unchanged.
 
 ## 4. Foundation exit
 
 - [ ] 4.1 Complete the [native results table](#native-results) with separate Finder and Explorer evidence. Leave this task open while required interactions remain unobserved.
 - [ ] 4.2 Compare the recorded results against [platform builds](specs/platform-builds/spec.md) and [native transfers](specs/native-transfers/spec.md). Reproduce and resolve failures before declaring Milestones 0–1 complete.
+
+## Planned follow-up
+
+These tasks belong to later milestones and do not block foundation validation.
+
+- **Milestone 4 — [Distribute the desktop apps](../../roadmap.md#distribution-tasks).** Produce a macOS arm64 DMG and a Windows x64 EXE installer. Verify both on clean machines and prepare checksums for GitHub Releases.
+- **Milestone 5 — [Add automatic software updates](../../roadmap.md#automatic-update-tasks).** Check for newer versions on both platforms, verify downloads and install at a safe restart. Test a real upgrade and recovery from a failed update.
 
 ## Native results
 

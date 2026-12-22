@@ -7,9 +7,10 @@ DropLater needs to collect files from several folders and pass them to another a
 ## What Changes
 
 - Finish the Milestone 0 build and shared fixture checks for macOS 14+ arm64 and Windows 11 x64.
+- Build the Windows 11 x64 desktop app around the existing Rust model. Launch it from Explorer and manage its floating shelf from the system tray.
 - Complete and validate Milestone 1 on each desktop. Reveal the shelf during a drag, accept real files, copy them out together and inspect unsent share drafts.
 - Record [native results](tasks.md#native-results) separately for Finder and Explorer.
-- Keep mixed content, advanced share actions, packaging and history deferred. Preserve the existing macOS interface.
+- Keep mixed content, advanced share actions, [distribution and automatic updates](tasks.md#planned-follow-up), and history deferred. Preserve the existing macOS interface.
 
 ## Capabilities
 

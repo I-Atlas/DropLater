@@ -7,11 +7,11 @@ The [OpenSpec guide](README.md) lists the current contracts. The [foundation tas
 | Milestone | Outcome | Exit condition |
 | --- | --- | --- |
 | 0 | Reproducible native builds | Both projects build and run their tests from a clean checkout on the target architecture. |
-| 1 | Native file transfer | Finder and Explorer each pass real drag, draft, cancellation, shake and share checks. |
+| 1 | Native macOS and Windows desktop apps | Finder and Explorer each pass real drag, draft, cancellation, shake and share checks. |
 | 2 | Mixed-content shelf | Collect, select, cancel and retry with files, links and text. Measure large workloads. |
 | 3 | Native sharing | Each platform passes the payload and failure matrix, including selection changes during a transfer. |
-| 4 | First public build | Clean machines pass native checks with the packaged builds. |
-| 5 | Extensions | Deliver one independently tested addition at a time after the MVP. |
+| 4 | [DMG and EXE distribution](#distribution-tasks) | Both packages install and pass native checks on clean machines. |
+| 5 | Extensions and [automatic updates](#automatic-update-tasks) | Deliver one independently tested addition at a time after the MVP. Verify upgrades on both platforms. |
 
 Only Milestones 0–1 are active. A native interaction without evidence stays pending. Prepare later changes one at a time when their prerequisites pass.
 
@@ -30,7 +30,8 @@ Use [Dropover](https://dropoverapp.com/) and the [DropShelf feature list](https:
 | Entry point | Menu bar utility with a floating NSPanel | Tray utility with a borderless topmost window |
 | External drag | NSDraggingDestination and NSDraggingSource | Start with egui file input and the drag crate for output. Use native OLE where needed |
 | Sharing | NSSharingServicePicker plus direct AirDrop, Messages and Mail actions | Windows Share UI owned by the shelf HWND |
-| Packaging | arm64 DMG | Portable x64 ZIP containing the EXE, installer later |
+| Primary download | Apple Silicon DMG | Windows x64 EXE installer |
+| Automatic updates | Sparkle 2 | Windows updater compatible with the EXE installer |
 
 Treat macOS 14 and Windows 11 x64 as initial support baselines. Apple Silicon exclusivity is a hard requirement for the Mac app.
 
@@ -43,6 +44,8 @@ The [platform build requirements](changes/validate-native-foundation/specs/platf
 ## 1. Prove the native drag and share workflow
 
 Follow the [proposal](changes/validate-native-foundation/proposal.md) and [implementation tasks](changes/validate-native-foundation/tasks.md). Validate the [native transfer requirements](changes/validate-native-foundation/specs/native-transfers/spec.md) using the [desktop checklist](changes/validate-native-foundation/design.md#native-test-checklist). Prioritize the Mac. Continue independent Windows work when a Windows host is available.
+
+Build the [Windows desktop app](changes/validate-native-foundation/tasks.md#3-windows-desktop-app) on the existing Rust model. Users should be able to launch it from Explorer, collect and inspect files on a floating shelf, drag a selection out and invoke Windows Share. Test the app executable before packaging it as an installer in Milestone 4.
 
 The Mac prototype already includes selected interface features from later milestones by request. Keep those behaviors in the [macOS shelf contract](specs/macos-shelf/spec.md). Their presence does not satisfy either foundation exit check.
 
@@ -111,13 +114,20 @@ Use three synthetic files, A, B and C. Select A and C, start sharing, then simul
 
 ## 4. Package and verify the first public build
 
-Deferred until the native shelf and sharing checks pass.
+Deferred until the native shelf and sharing checks pass. Use the same version for both downloads.
+
+### Distribution tasks
+
+- [ ] 4.1 Build `DropLater-<version>-macos-arm64.dmg` locally and in CI. Mount it on a clean Apple Silicon Mac, copy DropLater to Applications and launch it. Verify the app signature, check that `lipo -archs` reports exactly `arm64` for the main executable and check every bundled helper and framework for arm64 support.
+- [ ] 4.2 Build `DropLater-<version>-windows-x64.exe` as a standalone installer locally and in CI. On a clean Windows 11 x64 account without development tools, verify installation, launch from the Start menu, tray controls and uninstallation. Confirm the user's original files survive uninstall.
+- [ ] 4.3 Repeat the [native test checklist](changes/validate-native-foundation/design.md#native-test-checklist) with both installed builds. Record the version, system and observed results separately for each platform.
+- [ ] 4.4 Prepare one GitHub Release with the DMG, EXE installer, release notes and `SHA256SUMS`. Dry-run the release without publishing, check both filenames and recompute each checksum. Include the portable Windows ZIP only as an optional extra. Keep Windows ARM64 deferred until native build and interaction tests pass.
+
+### Build and release requirements
 
 - Create independent GitHub Actions build and test jobs for a native Apple Silicon runner and a Windows x64 runner. Use path filters for platform-only changes. Run both jobs for shared specs and release tags. Run Rust formatting, Clippy, tests and a release build. Run Xcode tests and a Release archive for arm64.
-- Make packaging reproducible locally and in CI. On macOS verify the runner architecture and assert that `lipo -archs` for the shipped main executable returns exactly `arm64`. Check that every bundled helper and framework supports arm64. Verify the app signature and inspect the app inside the final DMG.
 - Support a no-paid-account macOS build with ad hoc signing. Explain the first-launch Gatekeeper warning in the installation guide. Keep Developer ID signing, notarization and stapling as a separate optional release profile. Never disable system security checks. Never silently downgrade a requested signed build to ad hoc.
-- On Windows test the portable build from a clean user account without a development toolchain. Document possible SmartScreen warnings for an unsigned build. Keep publisher signing optional and separate from CI for pull requests.
-- Prepare one versioned GitHub release with `DropLater-<version>-macos-arm64.dmg`, `DropLater-<version>-windows-x64.zip` and `SHA256SUMS`. Add Windows ARM64 only after native build and interaction tests pass. Provide a dry run that produces artifacts without publishing.
+- On Windows document possible SmartScreen warnings for unsigned builds. Keep publisher signing optional and separate from CI for pull requests. If a portable ZIP is offered, test it separately on a clean account.
 - Write an English README with authentic screenshots when available, a short usage guide, platform requirements, permissions, build instructions, known limitations and privacy behavior. Clearly distinguish passing CI from verified desktop behavior.
 
 **MVP completion** — Both target platforms pass the native interaction checklist. The release artifacts work on clean machines. The app can collect, preview, drag out and share a selection without modifying originals. Document all remaining gaps. Never label an unverified feature as shipped.
@@ -129,10 +139,18 @@ Implement one independently testable feature at a time, in this order. Reuse the
 1. **Multiple shelves and history.** Named and pinned shelves, colors, edge docking, restore and clear controls, optional local history with retention. Resolve stale references safely. Use security-scoped bookmarks where the macOS sandbox requires them.
 2. **Power selection and actions.** Rectangle selection with edge auto-scroll, configurable shortcuts, rename an exported copy, compress to ZIP, safe archive extraction into a private directory. Limit expanded size and entry count, reject traversal and escaping links.
 3. **Desktop integration.** Launch at login, Finder and Explorer context actions, menu bar drop where supported, optional MacBook notch target. Check signing, packaging and extension requirements before promising support in free builds.
-4. **Updates.** Integrate Sparkle 2 on macOS with a project-owned EdDSA key and HTTPS feed. Keep private keys outside the repository. Test a real version upgrade and rejection of an invalid signature. Use a manual GitHub Releases link until the feed is ready. Start Windows with an explicit release-page link. Do not execute unverified downloads.
+4. **Automatic software updates.** Follow the [update tasks](#automatic-update-tasks) for both installed apps. Keep a manual GitHub Releases link available before rollout and as a fallback.
 5. **Optional tools.** Local image conversion, PDF composition and media trimming. Keep outputs separate from originals. Review third-party license and distribution requirements before adding codecs. Treat clipboard history as a separate opt-in feature with local expiry, pause and clear controls.
 
 Cloud links, a custom transfer server, background clipboard recording by default and a direct cross-platform device protocol are outside the initial scope.
+
+### Automatic update tasks
+
+- [ ] 5.4.1 Add scheduled update checks and a manual **Check for Updates** action on both platforms. Show the available version and release notes. Verify that disabling automatic checks stops scheduled requests and that checks send no shelf contents or file paths.
+- [ ] 5.4.2 Integrate Sparkle 2 on macOS with an HTTPS appcast and a project-owned EdDSA key. Upgrade an app installed from the previous DMG and verify its version after relaunch.
+- [ ] 5.4.3 Choose a maintained Windows updater compatible with the x64 EXE installer. Verify signed update metadata and packages before installation. Upgrade a previous installation in place and verify that one working tray app remains.
+- [ ] 5.4.4 Offer opt-in automatic download and installation on the next normal restart. Otherwise let users install or defer. Verify that an update never forces a restart during a drag or share, discards an open shelf or changes user preferences.
+- [ ] 5.4.5 Generate and sign update artifacts in the release workflow, keeping private keys outside the repository. Test both clients against a staging feed. Reject invalid signatures, older versions and incompatible packages. Simulate an interrupted download and failed installation and verify the previous version remains usable.
 
 ## Implementation references
 

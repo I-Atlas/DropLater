@@ -25,6 +25,16 @@ The Windows project SHALL provide a reproducible Windows 11 x64 build and test e
 - **WHEN** a developer runs `cargo test --locked` and `cargo build --release --locked` in `apps/windows` on a clean Windows x64 host with the required toolchain
 - **THEN** tests pass and the release executable builds without rewriting the lockfile
 
+### Requirement: Windows desktop entry point
+
+The Windows x64 application SHALL launch from Explorer without requiring a terminal and expose its shelf through a system tray menu.
+
+#### Scenario: Launch and reopen the Windows shelf
+
+- **WHEN** a user opens the release EXE in Explorer and hides the shelf
+- **THEN** the tray menu can reopen the shelf without starting another instance
+- **AND** choosing Quit removes the tray icon and exits the application
+
 ### Requirement: Shared behavior examples
 
 Both suites SHALL consume the same `specs/fixtures/cases.tsv` and local fixture files. They MUST compare the frozen payload, final references and final selection.
