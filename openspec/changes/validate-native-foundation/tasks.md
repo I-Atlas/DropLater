@@ -1,7 +1,5 @@
 # Validate the native foundation
 
-Resume the first unchecked task for the available platform. Follow the [native test checklist](design.md#native-test-checklist) and record [results](#native-results) separately from implementation work.
-
 ## 1. Milestone 0 — repository and builds
 
 - [x] 1.1 Define shelf and sharing contracts and inspect the six rows of [cases.tsv](../../../specs/fixtures/cases.tsv) against the shared fixture files.
@@ -44,17 +42,3 @@ These tasks belong to later milestones and do not block foundation validation.
 
 - **Milestone 4 — [Distribute the desktop apps](../../roadmap.md#distribution-tasks).** Produce a macOS arm64 DMG and a Windows x64 EXE installer. Verify both on clean machines and prepare checksums for GitHub Releases.
 - **Milestone 5 — [Add automatic software updates](../../roadmap.md#automatic-update-tasks).** Check for newer versions on both platforms, verify downloads and install at a safe restart. Test a real upgrade and recovery from a failed update.
-
-## Native results
-
-On 2026-12-22, `./apps/macos/check.sh` passed all 16 tests, including the six shared fixture cases, on macOS 27.0.1 (26A434) arm64 with Xcode 27.2 and Swift 6.4.2. Debug and Release both passed signature checks and contained only arm64. The script runs the XCTest bundle directly because the sandbox blocked the Xcode test manager. The macOS 14 deployment target was checked but has not been exercised on macOS 14.
-
-The Mac test builds verified the single chooser, grid selection, independent windows, docking on both edges, color preferences, light and dark appearances and reversible expansion. Global shortcut and shake checks during a real external drag remain open.
-
-| Platform and route | Copy or payload | Cancellation | System share UI |
-| --- | --- | --- | --- |
-| macOS arm64 · Finder → shelf → Finder | Real drag pending | Escape during drag pending | Finder's picker opened for notes.txt |
-| macOS arm64 · Shelf → Messages | Messages opened. Attachment names, counts and direct drag remain unverified. | Picker cancellation retained all files and selection. Draft dismissal pending. | DropLater's picker opened for one and two files. No recipient was entered or content sent. |
-| Windows 11 x64 · Explorer → shelf → Explorer and Outlook | Pending | Pending | Pending |
-
-Cargo was unavailable on the Mac. The Windows lockfile was prepared manually and still needs verification on a Windows host. Strict OpenSpec validation also remains pending because the CLI was unavailable and the npm registry could not be reached.
